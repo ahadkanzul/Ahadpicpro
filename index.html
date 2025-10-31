@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Ahad Ghibli Magic – AI Image Transformer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{
+            font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+            background:#0f0f23;
+            color:#e0e0e0;
+            min-height:100vh;
+            display:flex;
+            flex-direction:column;
+        }
+        .container{width:90%;max-width:1200px;margin:auto;padding:20px 0;}
+        header{text-align:center;padding:30px 0;background:linear-gradient(to bottom,#1a0033,#0f0f23);border-bottom:1px solid #333;}
+        .logo{display:flex;align-items:center;justify-content:center;gap:10px;font-size:1.5rem;font-weight:700;color:#bb86fc;margin-bottom:10px;}
+        .logo i{font-size:2rem;color:#bb86fc;}
+        h1{font-size:2.5rem;color:#fff;margin:10px 0;}
+        h1 span{color:#bb86fc;}
+        p{font-size:1.1rem;color:#ccc;}
+        .card{background:rgba(255,255,255,0.05);border-radius:12px;padding:25px;margin:20px 0;border:1px solid rgba(138,43,226,0.2);box-shadow:0 8px 25px rgba(0,0,0,0.3);}
+        .input-group{margin:20px 0;}
+        label{display:block;margin-bottom:8px;font-weight:600;color:#bb86fc;}
+        input[type=file],textarea{
+            width:100%;padding:12px 15px;background:rgba(255,255,255,0.08);
+            border:1px solid rgba(138,43,226,0.3);border-radius:8px;color:#fff;font-size:1rem;
+        }
+        input[type=file]::file-selector-button{
+            background:#bb86fc;color:#000;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;margin-right:10px;font-weight:600;
+        }
+        textarea{resize:vertical;min-height:90px;}
+        .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:30px;font-size:1rem;font-weight:600;cursor:pointer;border:none;transition:all .2s;position:relative;}
+        .btn-primary{background:linear-gradient(45deg,#8a2be2,#4b0082);color:#fff;}
+        .btn-primary:hover{background:linear-gradient(45deg,#9c4be8,#5e1a9e);}
+        .btn-primary:disabled{opacity:.7;cursor:not-allowed;}
+        .btn-loading .btn-text{visibility:hidden;}
+        .btn-loading::after{content:'';position:absolute;width:18px;height:18px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:spin .8s linear infinite;left:50%;top:50%;margin-left:-9px;margin-top:-9px;}
+        @keyframes spin{to{transform:rotate(360deg)}}
+        .btn-download{background:#25d366;color:#fff;margin-top:15px;display:inline-flex;align-items:center;gap:8px;text-decoration:none;}
+        .btn-download:hover{background:#1da851;}
+        .result img{width:100%;border-radius:10px;box-shadow:0 5px 15px rgba(0,0,0,0.3);}
+        footer{background:rgba(0,0,0,0.4);padding:25px 0;margin-top:auto;text-align:center;border-top:1px solid #333;}
+        .social{display:flex;justify-content:center;gap:15px;margin:15px 0;flex-wrap:wrap;}
+        .btn-social{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:25px;color:#fff;text-decoration:none;font-weight:600;font-size:.95rem;}
+        .whatsapp{background:#25d366;}
+        .telegram{background:#229ed9;}
+        .btn-social:hover{opacity:0.9;}
+        .copy{font-size:0.85rem;color:#aaa;margin-top:10px;}
+        @media(max-width:768px){h1{font-size:2rem;}.btn-download{width:100%;justify-content:center;}}
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container">
+        <div class="logo"><i class="fas fa-hat-wizard"></i><span>Ahad Ghibli Magic</span></div>
+        <h1>AI <span>Image</span> Transformer</h1>
+        <p>Upload image → Add your Ghibli-style prompt → Watch the magic happen ✨</p>
+    </div>
+</header>
+
+<main class="container">
+    <div class="card">
+        <form id="mainForm">
+            <div class="input-group">
+                <label>Upload Image (max 5MB)</label>
+                <input type="file" name="image" accept="image/*" required>
+            </div>
+            <div class="input-group">
+                <label>Enter Prompt</label>
+                <textarea name="prompt" placeholder="e.g. Studio Ghibli fantasy, soft lighting, peaceful meadow" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" id="generateBtn">
+                <span class="btn-text"><i class="fas fa-wand-magic-sparkles"></i> Generate Image</span>
+            </button>
+        </form>
+    </div>
+
+    <div id="result" class="card result" style="display:none;text-align:center;"></div>
+</main>
+
+<footer>
+    <div class="container">
+        <p><strong>Developed by Ahad Ghibli Magic</strong></p>
+        <div class="social">
+            <a href="https://whatsapp.com/channel/0029ValH0yv6GcG8pM6AN432" target="_blank" class="btn-social whatsapp"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+            <a href="https://t.me/shadowinnovations" target="_blank" class="btn-social telegram"><i class="fab fa-telegram"></i> Telegram</a>
+        </div>
+        <p class="copy">© 2025 Ahad Ghibli Magic – All Rights Reserved</p>
+    </div>
+</footer>
+
+<script>
+const form = document.getElementById('mainForm');
+const btn = document.getElementById('generateBtn');
+const result = document.getElementById('result');
+
+// ✅ Example API: Hugging Face model for image transformation (stable diffusion style)
+const apiUrl = "https://api-inference.huggingface.co/models/stabilityai/stable-diffusion-2";
+const apiKey = "YOUR_HUGGINGFACE_API_KEY"; // you can get one free at huggingface.co/settings/tokens
+
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    btn.classList.add('btn-loading');
+    btn.disabled = true;
+    result.style.display = "none";
+    result.innerHTML = "";
+
+    const formData = new FormData(form);
+    const imageFile = formData.get("image");
+    const prompt = formData.get("prompt");
+
+    // Convert image to base64
+    const base64Image = await toBase64(imageFile);
+
+    try {
+        const res = await fetch(apiUrl, {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${apiKey}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                inputs: prompt,
+                image: base64Image
+            })
+        });
+
+        if (!res.ok) throw new Error("API error: " + res.status);
+        const blob = await res.blob();
+        const imgUrl = URL.createObjectURL(blob);
+
+        result.style.display = "block";
+        result.innerHTML = `
+            <h3 style="color:#bb86fc;margin-bottom:10px;">✨ Your Ghibli Magic Result ✨</h3>
+            <img src="${imgUrl}" alt="AI Result">
+            <a href="${imgUrl}" download="ghibli_magic.png" class="btn btn-download">
+                <i class="fas fa-download"></i> Download Image
+            </a>
+        `;
+    } catch (err) {
+        alert("Error: " + err.message);
+    } finally {
+        btn.classList.remove('btn-loading');
+        btn.disabled = false;
+    }
+});
+
+function toBase64(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+    });
+}
+</script>
+
+</body>
+</html>
